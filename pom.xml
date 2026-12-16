@@ -18,6 +18,7 @@
   <url>https://github.com/code-not-found/jms</url>
 
   <modules>
+    <module>jms-activemq-helloworld</module>
   </modules>
 
 </project>

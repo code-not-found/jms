@@ -29,7 +29,7 @@ _Would you like to see another tutorial? [Open an issue](https://github.com/code
 
 | Tutorial | What you will learn | Status |
 | --- | --- | --- |
-| [JMS ActiveMQ Example](jms-activemq-helloworld/README.md) | Send and receive a text message with a `JMSContext`, and the same with the classic `Connection` and `Session` API | Being updated |
+| [JMS ActiveMQ Example](jms-activemq-helloworld/README.md) | Send and receive a text message with a `JMSContext`, and the same with the classic `Connection` and `Session` API | Up to date |
 
 ### Messaging models
 
