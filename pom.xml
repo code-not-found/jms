@@ -21,6 +21,7 @@
     <module>jms-activemq-helloworld</module>
     <module>jms-activemq-point-to-point</module>
     <module>jms-activemq-publish-subscribe</module>
+    <module>jms-activemq-message-types</module>
   </modules>
 
 </project>

@@ -59,6 +59,7 @@ TOOL_PROPERTIES = {
     "Spring Framework": "spring.version",
     "Jakarta Messaging": "jakarta.jms-api.version",
     "Apache ActiveMQ": "activemq.version",
+    "Jackson": "jackson.version",
 }
 MANAGED_MARKER = "(managed by "
 BLOCK = re.compile(r"^```(\w+)\n(.*?)^```", re.MULTILINE | re.DOTALL)
