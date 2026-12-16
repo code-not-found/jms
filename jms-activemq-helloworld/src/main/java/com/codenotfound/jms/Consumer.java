@@ -29,7 +29,8 @@ public class Consumer implements AutoCloseable {
     String text = consumer.receiveBody(String.class, timeout.toMillis());
 
     String greeting = text == null ? NO_GREETING : "Hello " + text + "!";
-    LOGGER.info("greeting='{}'", greeting);
+    // the text comes from outside: replace line breaks, so it can't forge log lines
+    LOGGER.info("greeting='{}'", greeting.replaceAll("[\r\n]", "_"));
     return greeting;
   }
 

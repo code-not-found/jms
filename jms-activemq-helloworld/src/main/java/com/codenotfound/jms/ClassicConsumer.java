@@ -19,12 +19,13 @@ public class ClassicConsumer implements AutoCloseable {
   private static final Logger LOGGER = LoggerFactory.getLogger(ClassicConsumer.class);
 
   private final Connection connection;
+  private final Session session;
   private final MessageConsumer messageConsumer;
 
   public ClassicConsumer(ConnectionFactory connectionFactory, String queueName)
       throws JMSException {
     connection = connectionFactory.createConnection();
-    Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+    session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
     Queue queue = session.createQueue(queueName);
     messageConsumer = session.createConsumer(queue);
 
@@ -39,12 +40,14 @@ public class ClassicConsumer implements AutoCloseable {
     if (message instanceof TextMessage textMessage) {
       greeting = "Hello " + textMessage.getText() + "!";
     }
-    LOGGER.info("greeting='{}'", greeting);
+    // the text comes from outside: replace line breaks, so it can't forge log lines
+    LOGGER.info("greeting='{}'", greeting.replaceAll("[\r\n]", "_"));
     return greeting;
   }
 
   @Override
   public void close() throws JMSException {
+    // also closes the session and the consumer
     connection.close();
   }
 }

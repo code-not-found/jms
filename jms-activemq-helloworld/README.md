@@ -281,7 +281,8 @@ public class Consumer implements AutoCloseable {
     String text = consumer.receiveBody(String.class, timeout.toMillis());
 
     String greeting = text == null ? NO_GREETING : "Hello " + text + "!";
-    LOGGER.info("greeting='{}'", greeting);
+    // the text comes from outside: replace line breaks, so it can't forge log lines
+    LOGGER.info("greeting='{}'", greeting.replaceAll("[\r\n]", "_"));
     return greeting;
   }
 
@@ -291,6 +292,8 @@ public class Consumer implements AutoCloseable {
   }
 }
 ```
+
+The text in a message comes from outside your application, from whoever sent it. Before the consumer logs it, it replaces line breaks: otherwise a sender could add fake lines to your log ([log injection](https://owasp.org/www-community/attacks/Log_Injection)).
 
 The session acknowledges the message automatically when `receiveBody()` returns it (`AUTO_ACKNOWLEDGE`, the default), so the broker removes it from the queue. The [point-to-point tutorial](../jms-activemq-point-to-point/README.md) shows what happens when a consumer doesn't acknowledge a message.
 
@@ -331,7 +334,7 @@ The classic consumer has one trap: its connection doesn't start by itself. Witho
   public ClassicConsumer(ConnectionFactory connectionFactory, String queueName)
       throws JMSException {
     connection = connectionFactory.createConnection();
-    Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+    session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
     Queue queue = session.createQueue(queueName);
     messageConsumer = session.createConsumer(queue);
 
@@ -346,7 +349,8 @@ The classic consumer has one trap: its connection doesn't start by itself. Witho
     if (message instanceof TextMessage textMessage) {
       greeting = "Hello " + textMessage.getText() + "!";
     }
-    LOGGER.info("greeting='{}'", greeting);
+    // the text comes from outside: replace line breaks, so it can't forge log lines
+    LOGGER.info("greeting='{}'", greeting.replaceAll("[\r\n]", "_"));
     return greeting;
   }
 ```
