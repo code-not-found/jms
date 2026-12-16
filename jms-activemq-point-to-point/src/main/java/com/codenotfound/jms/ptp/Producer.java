@@ -1,66 +1,33 @@
 package com.codenotfound.jms.ptp;
 
-import javax.jms.Connection;
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
-import javax.jms.MessageProducer;
-import javax.jms.Queue;
-import javax.jms.Session;
-import javax.jms.TextMessage;
-
-import org.apache.activemq.ActiveMQConnection;
-import org.apache.activemq.ActiveMQConnectionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class Producer {
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSContext;
+import jakarta.jms.Queue;
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(Producer.class);
+public class Producer implements AutoCloseable {
 
-  private String clientId;
-  private Connection connection;
-  private Session session;
-  private MessageProducer messageProducer;
+  private static final Logger LOGGER = LoggerFactory.getLogger(Producer.class);
 
-  public void create(String clientId, String queueName)
-      throws JMSException {
-    this.clientId = clientId;
+  private final JMSContext context;
+  private final Queue queue;
 
-    // create a Connection Factory
-    ConnectionFactory connectionFactory =
-        new ActiveMQConnectionFactory(
-            ActiveMQConnection.DEFAULT_BROKER_URL);
-
-    // create a Connection
-    connection = connectionFactory.createConnection();
-    connection.setClientID(clientId);
-
-    // create a Session
-    session =
-        connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-
-    // create the Queue to which messages will be sent
-    Queue queue = session.createQueue(queueName);
-
-    // create a MessageProducer for sending messages
-    messageProducer = session.createProducer(queue);
+  public Producer(ConnectionFactory connectionFactory, String queueName) {
+    context = connectionFactory.createContext();
+    queue = context.createQueue(queueName);
   }
 
-  public void closeConnection() throws JMSException {
-    connection.close();
-  }
-
-  public void sendName(String firstName, String lastName)
-      throws JMSException {
+  public void sendName(String firstName, String lastName) {
     String text = firstName + " " + lastName;
+    context.createProducer().send(queue, text);
 
-    // create a JMS TextMessage
-    TextMessage textMessage = session.createTextMessage(text);
+    LOGGER.info("sent message with text='{}'", text);
+  }
 
-    // send the message to the queue destination
-    messageProducer.send(textMessage);
-
-    LOGGER.debug(clientId + ": sent message with text='{}'", text);
+  @Override
+  public void close() {
+    context.close();
   }
 }

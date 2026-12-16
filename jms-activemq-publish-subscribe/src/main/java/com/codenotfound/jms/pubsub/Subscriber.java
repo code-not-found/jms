@@ -1,85 +1,44 @@
 package com.codenotfound.jms.pubsub;
 
-import javax.jms.Connection;
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageConsumer;
-import javax.jms.Session;
-import javax.jms.TextMessage;
-import javax.jms.Topic;
+import java.time.Duration;
 
-import org.apache.activemq.ActiveMQConnection;
-import org.apache.activemq.ActiveMQConnectionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class Subscriber {
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSConsumer;
+import jakarta.jms.JMSContext;
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(Subscriber.class);
+public class Subscriber implements AutoCloseable {
 
-  private static final String NO_GREETING = "no greeting";
+  private static final Logger LOGGER = LoggerFactory.getLogger(Subscriber.class);
 
-  private String clientId;
-  private Connection connection;
-  private MessageConsumer messageConsumer;
+  static final String NO_GREETING = "no greeting";
 
-  public void create(String clientId, String topicName)
-      throws JMSException {
-    this.clientId = clientId;
+  private final String name;
+  private final JMSContext context;
+  private final JMSConsumer consumer;
 
-    // create a Connection Factory
-    ConnectionFactory connectionFactory =
-        new ActiveMQConnectionFactory(
-            ActiveMQConnection.DEFAULT_BROKER_URL);
-
-    // create a Connection
-    connection = connectionFactory.createConnection();
-    connection.setClientID(clientId);
-
-    // create a Session
-    Session session =
-        connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-
-    // create the Topic from which messages will be received
-    Topic topic = session.createTopic(topicName);
-
-    // create a MessageConsumer for receiving messages
-    messageConsumer = session.createConsumer(topic);
-
-    // start the connection in order to receive messages
-    connection.start();
+  public Subscriber(String name, ConnectionFactory connectionFactory, String topicName) {
+    this.name = name;
+    context = connectionFactory.createContext();
+    // a consumer on a topic creates a subscription that lasts as long as the consumer
+    consumer = context.createConsumer(context.createTopic(topicName));
   }
 
-  public void closeConnection() throws JMSException {
-    connection.close();
+  public String getGreeting(Duration timeout) {
+    return greeting(name, consumer.receiveBody(String.class, timeout.toMillis()));
   }
 
-  public String getGreeting(int timeout) throws JMSException {
-
-    String greeting = NO_GREETING;
-
-    // read a message from the topic destination
-    Message message = messageConsumer.receive(timeout);
-
-    // check if a message was received
-    if (message != null) {
-      // cast the message to the correct type
-      TextMessage textMessage = (TextMessage) message;
-
-      // retrieve the message content
-      String text = textMessage.getText();
-      LOGGER.debug(clientId + ": received message with text='{}'",
-          text);
-
-      // create greeting
-      greeting = "Hello " + text + "!";
-    } else {
-      LOGGER.debug(clientId + ": no message received");
-    }
-
-    LOGGER.info("greeting={}", greeting);
+  static String greeting(String subscriber, String text) {
+    String greeting = text == null ? NO_GREETING : "Hello " + text + "!";
+    // the text comes from outside: replace line breaks, so it can't forge log lines
+    LOGGER.info("{}: greeting='{}'", subscriber, greeting.replaceAll("[\r\n]", "_"));
     return greeting;
+  }
+
+  @Override
+  public void close() {
+    context.close();
   }
 }

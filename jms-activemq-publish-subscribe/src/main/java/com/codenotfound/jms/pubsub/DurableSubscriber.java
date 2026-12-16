@@ -1,95 +1,47 @@
 package com.codenotfound.jms.pubsub;
 
-import javax.jms.Connection;
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageConsumer;
-import javax.jms.Session;
-import javax.jms.TextMessage;
-import javax.jms.Topic;
+import java.time.Duration;
 
-import org.apache.activemq.ActiveMQConnection;
-import org.apache.activemq.ActiveMQConnectionFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSConsumer;
+import jakarta.jms.JMSContext;
 
-public class DurableSubscriber {
+public class DurableSubscriber implements AutoCloseable {
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(DurableSubscriber.class);
+  private final String clientId;
+  private final String subscriptionName;
+  private final JMSContext context;
+  private final JMSConsumer consumer;
 
-  private static final String NO_GREETING = "no greeting";
-
-  private String clientId;
-  private Connection connection;
-  private Session session;
-  private MessageConsumer messageConsumer;
-
-  private String subscriptionName;
-
-  public void create(String clientId, String topicName,
-      String subscriptionName) throws JMSException {
+  public DurableSubscriber(ConnectionFactory connectionFactory, String clientId, String topicName,
+      String subscriptionName) {
     this.clientId = clientId;
     this.subscriptionName = subscriptionName;
-
-    // create a Connection Factory
-    ConnectionFactory connectionFactory =
-        new ActiveMQConnectionFactory(
-            ActiveMQConnection.DEFAULT_BROKER_URL);
-
-    // create a Connection
-    connection = connectionFactory.createConnection();
-    connection.setClientID(clientId);
-
-    // create a Session
-    session =
-        connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-
-    // create the Topic from which messages will be received
-    Topic topic = session.createTopic(topicName);
-
-    // create a MessageConsumer for receiving messages
-    messageConsumer =
-        session.createDurableSubscriber(topic, subscriptionName);
-
-    // start the connection in order to receive messages
-    connection.start();
+    context = connectionFactory.createContext();
+    // the client ID and the subscription name together identify the durable subscription
+    context.setClientID(clientId);
+    // creates the subscription, or reconnects to it if it already exists
+    consumer = context.createDurableConsumer(context.createTopic(topicName), subscriptionName);
   }
 
-  public void removeDurableSubscriber() throws JMSException {
-    messageConsumer.close();
-    session.unsubscribe(subscriptionName);
+  public String getGreeting(Duration timeout) {
+    return Subscriber.greeting(clientId, consumer.receiveBody(String.class, timeout.toMillis()));
   }
 
-  public void closeConnection() throws JMSException {
-    connection.close();
+  /**
+   * Deletes the subscription: the broker stops keeping messages for it.
+   */
+  public void unsubscribe() {
+    // a subscription can only be deleted when no consumer uses it
+    consumer.close();
+    context.unsubscribe(subscriptionName);
   }
 
-  public String getGreeting(int timeout) throws JMSException {
-
-    String greeting = NO_GREETING;
-
-    // read a message from the topic destination
-    Message message = messageConsumer.receive(timeout);
-
-    // check if a message was received
-    if (message != null) {
-      // cast the message to the correct type
-      TextMessage textMessage = (TextMessage) message;
-
-      // retrieve the message content
-      String text = textMessage.getText();
-      LOGGER.debug(clientId + ":  received message with text='{}'",
-          text);
-
-      // create greeting
-      greeting = "Hello " + text + "!";
-    } else {
-      LOGGER.debug(clientId + ": no message received");
-    }
-
-    LOGGER.info("greeting={}", greeting);
-    return greeting;
+  /**
+   * Disconnects, but keeps the subscription: the broker keeps the messages until we come back.
+   */
+  @Override
+  public void close() {
+    context.close();
   }
 }

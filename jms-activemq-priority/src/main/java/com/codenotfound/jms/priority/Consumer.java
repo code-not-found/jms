@@ -1,65 +1,49 @@
 package com.codenotfound.jms.priority;
 
-import javax.jms.Connection;
-import javax.jms.ConnectionFactory;
-import javax.jms.Destination;
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageConsumer;
-import javax.jms.Session;
-import javax.jms.TextMessage;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
-import org.apache.activemq.ActiveMQConnectionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class Consumer {
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSConsumer;
+import jakarta.jms.JMSContext;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(Consumer.class);
+public class Consumer implements AutoCloseable {
 
-  private Connection connection;
-  private Session session;
-  private MessageConsumer consumer;
+  private static final Logger LOGGER = LoggerFactory.getLogger(Consumer.class);
 
-  public void openConnection() throws JMSException {
-    // Create a new connection factory
-    ConnectionFactory connectionFactory =
-        new ActiveMQConnectionFactory(
-            "tcp://0.0.0.0:61616?jms.messagePrioritySupported=true");
-    connection = connectionFactory.createConnection();
+  private final JMSContext context;
+  private final JMSConsumer consumer;
+
+  public Consumer(ConnectionFactory connectionFactory, String queueName) {
+    context = connectionFactory.createContext();
+    consumer = context.createConsumer(context.createQueue(queueName));
   }
 
-  public void closeConnection() throws JMSException {
-    connection.close();
+  /**
+   * Receives messages until none arrives within the timeout, and returns their texts in the order
+   * they arrived.
+   */
+  public List<String> receiveAll(Duration timeout) throws JMSException {
+    List<String> texts = new ArrayList<>();
+    Message message;
+    while ((message = consumer.receive(timeout.toMillis())) != null) {
+      String text = message.getBody(String.class);
+      // the text comes from outside: replace line breaks, so it can't forge log lines
+      LOGGER.info("received '{}' with priority {}", text.replaceAll("[\r\n]", "_"),
+          message.getJMSPriority());
+      texts.add(text);
+    }
+    return texts;
   }
 
-  public void createConsumer(String queue) throws JMSException {
-    // Create a session for receiving messages
-    session =
-        connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-
-    // Create the destination from which messages will be received
-    Destination destination = session.createQueue(queue);
-
-    // Create a MessageConsumer for receiving messages
-    consumer = session.createConsumer(destination);
-
-    // Start the connection in order to receive messages
-    connection.start();
-  }
-
-  public String receive(int timeout) throws JMSException {
-    // Read a message from the destination
-    Message message = consumer.receive(timeout);
-
-    // Cast the message to the correct type
-    TextMessage input = (TextMessage) message;
-
-    // Retrieve the message content
-    String text = input.getText();
-    LOGGER.info("{} received", text);
-
-    return text;
+  @Override
+  public void close() {
+    context.close();
   }
 }

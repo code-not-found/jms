@@ -1,94 +1,54 @@
 package com.codenotfound.jms.ptp;
 
-import javax.jms.Connection;
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageConsumer;
-import javax.jms.Queue;
-import javax.jms.Session;
-import javax.jms.TextMessage;
+import java.time.Duration;
 
-import org.apache.activemq.ActiveMQConnection;
-import org.apache.activemq.ActiveMQConnectionFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class Consumer {
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSConsumer;
+import jakarta.jms.JMSContext;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(Consumer.class);
+public class Consumer implements AutoCloseable {
 
-  private static String NO_GREETING = "no greeting";
+  private static final Logger LOGGER = LoggerFactory.getLogger(Consumer.class);
 
-  private String clientId;
-  private Connection connection;
-  private MessageConsumer messageConsumer;
+  static final String NO_GREETING = "no greeting";
 
-  public void create(String clientId, String queueName)
-      throws JMSException {
-    this.clientId = clientId;
+  private final String name;
+  private final JMSContext context;
+  private final JMSConsumer consumer;
 
-    // create a Connection Factory
-    ConnectionFactory connectionFactory =
-        new ActiveMQConnectionFactory(
-            ActiveMQConnection.DEFAULT_BROKER_URL);
-
-    // create a Connection
-    connection = connectionFactory.createConnection();
-    connection.setClientID(clientId);
-
-    // create a Session
-    Session session =
-        connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
-
-    // create the Queue from which messages will be received
-    Queue queue = session.createQueue(queueName);
-
-    // create a MessageConsumer for receiving messages
-    messageConsumer = session.createConsumer(queue);
-
-    // start the connection in order to receive messages
-    connection.start();
+  public Consumer(String name, ConnectionFactory connectionFactory, String queueName) {
+    this.name = name;
+    // CLIENT_ACKNOWLEDGE: a message stays ours until we acknowledge it
+    context = connectionFactory.createContext(JMSContext.CLIENT_ACKNOWLEDGE);
+    consumer = context.createConsumer(context.createQueue(queueName));
   }
 
-  public void closeConnection() throws JMSException {
-    connection.close();
-  }
-
-  public String getGreeting(int timeout, boolean acknowledge)
-      throws JMSException {
-
-    String greeting = NO_GREETING;
-
-    // read a message from the queue destination
-    Message message = messageConsumer.receive(timeout);
-
-    // check if a message was received
-    if (message != null) {
-      // cast the message to the correct type
-      TextMessage textMessage = (TextMessage) message;
-
-      // retrieve the message content
-      String text = textMessage.getText();
-      LOGGER.debug(clientId + ": received message with text='{}'",
-          text);
-
-      if (acknowledge) {
-        // acknowledge the successful processing of the message
-        message.acknowledge();
-        LOGGER.debug(clientId + ": message acknowledged");
-      } else {
-        LOGGER.debug(clientId + ": message not acknowledged");
-      }
-
-      // create greeting
-      greeting = "Hello " + text + "!";
-    } else {
-      LOGGER.debug(clientId + ": no message received");
+  public String getGreeting(Duration timeout, boolean acknowledge) throws JMSException {
+    Message message = consumer.receive(timeout.toMillis());
+    if (message == null) {
+      LOGGER.info("{}: no message received", name);
+      return NO_GREETING;
     }
 
-    LOGGER.info("greeting={}", greeting);
-    return greeting;
+    String text = message.getBody(String.class);
+    // the text comes from outside: replace line breaks, so it can't forge log lines
+    LOGGER.info("{}: received message with text='{}', redelivered={}", name,
+        text.replaceAll("[\r\n]", "_"), message.getJMSRedelivered());
+
+    if (acknowledge) {
+      // tells the broker that we processed the message: it removes it from the queue
+      context.acknowledge();
+    }
+    return "Hello " + text + "!";
+  }
+
+  @Override
+  public void close() {
+    context.close();
   }
 }
