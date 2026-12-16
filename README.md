@@ -27,27 +27,27 @@ _Would you like to see another tutorial? [Open an issue](https://github.com/code
 
 ### Basics
 
-| Tutorial | What you will learn | Status |
-| --- | --- | --- |
-| [JMS ActiveMQ Example](jms-activemq-helloworld/README.md) | Send and receive a text message with a `JMSContext`, and the same with the classic `Connection` and `Session` API | Up to date |
+| Tutorial | What you will learn |
+| --- | --- |
+| [JMS ActiveMQ Example](jms-activemq-helloworld/README.md) | Send and receive a text message with a `JMSContext`, and the same with the classic `Connection` and `Session` API |
 
 ### Messaging models
 
-| Tutorial | What you will learn | Status |
-| --- | --- | --- |
-| [JMS Point-to-Point Example](jms-activemq-point-to-point/README.md) | Queues: every message goes to one consumer, waits until someone takes it, and comes back when it isn't acknowledged | Up to date |
-| [JMS Publish/Subscribe Example](jms-activemq-publish-subscribe/README.md) | Topics: every subscriber gets a copy, and a durable subscription keeps the messages for a subscriber that is away | Up to date |
+| Tutorial | What you will learn |
+| --- | --- |
+| [JMS Point-to-Point Example](jms-activemq-point-to-point/README.md) | Queues: every message goes to one consumer, waits until someone takes it, and comes back when it isn't acknowledged |
+| [JMS Publish/Subscribe Example](jms-activemq-publish-subscribe/README.md) | Topics: every subscriber gets a copy, and a durable subscription keeps the messages for a subscriber that is away |
 
 ### Messages
 
-| Tutorial | What you will learn | Status |
-| --- | --- | --- |
-| [JMS Message Types Example](jms-activemq-message-types/README.md) | Send a Java object as an `ObjectMessage`, a `MapMessage` or JSON in a `TextMessage`, why ActiveMQ only trusts some classes, and message properties | Up to date |
-| [JMS Message Priority Example](jms-activemq-priority/README.md) | Give important messages a higher priority, and what the broker and the consumer need for the order to work | Up to date |
+| Tutorial | What you will learn |
+| --- | --- |
+| [JMS Message Types Example](jms-activemq-message-types/README.md) | Send a Java object as an `ObjectMessage`, a `MapMessage` or JSON in a `TextMessage`, why ActiveMQ only trusts some classes, and message properties |
+| [JMS Message Priority Example](jms-activemq-priority/README.md) | Give important messages a higher priority, and what the broker and the consumer need for the order to work |
 
 ## Requirements
 
-* A JDK. The tutorials use **Java 25**, a free open source build is available from [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=25). ActiveMQ 6 runs on Java 17 and higher, so an older JDK works if you change the `java.version` property in the `pom.xml`.
+* A JDK. The tutorials use **Java 25**, a free open source build is available from [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=25). ActiveMQ 6 runs on Java 17 and higher, so an older JDK works if you change the `java.version` property in the `pom.xml`. The [message types tutorial](jms-activemq-message-types/README.md) needs Java 21, for its `switch` with type patterns.
 * Nothing else: every project contains the [Maven wrapper](https://maven.apache.org/tools/wrapper/), so you build it with `./mvnw verify` (`mvnw verify` on Windows). Run `./mvnw verify` in the repository root to build all tutorials at once.
 * The tests start an embedded ActiveMQ broker, so you don't need to install a broker or Docker to run them.
 

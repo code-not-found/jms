@@ -10,7 +10,7 @@ You will build a sender that sends an `Instruction` record as an `ObjectMessage`
 
 * About 15 minutes
 * A favorite text editor or IDE
-* A JDK, version 17 or later. The example uses Java 25.
+* A JDK, version 21 or later: the receiver uses a `switch` with type patterns. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you, and the tests start their own embedded broker.
 
 This tutorial builds on the [JMS ActiveMQ Example](../jms-activemq-helloworld/README.md). If you haven't read it yet, start there: it explains the JMS API, the project setup and the embedded broker of the tests.
