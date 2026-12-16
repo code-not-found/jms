@@ -35,7 +35,7 @@ _Would you like to see another tutorial? [Open an issue](https://github.com/code
 
 | Tutorial | What you will learn | Status |
 | --- | --- | --- |
-| [JMS Point-to-Point Example](jms-activemq-point-to-point/README.md) | Queues: every message goes to one consumer, waits until someone takes it, and comes back when it isn't acknowledged | Being updated |
+| [JMS Point-to-Point Example](jms-activemq-point-to-point/README.md) | Queues: every message goes to one consumer, waits until someone takes it, and comes back when it isn't acknowledged | Up to date |
 | [JMS Publish/Subscribe Example](jms-activemq-publish-subscribe/README.md) | Topics: every subscriber gets a copy, and a durable subscription keeps the messages for a subscriber that is away | Being updated |
 
 ### Messages
