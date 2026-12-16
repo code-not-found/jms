@@ -43,7 +43,7 @@ _Would you like to see another tutorial? [Open an issue](https://github.com/code
 | Tutorial | What you will learn | Status |
 | --- | --- | --- |
 | [JMS Message Types Example](jms-activemq-message-types/README.md) | Send a Java object as an `ObjectMessage`, a `MapMessage` or JSON in a `TextMessage`, why ActiveMQ only trusts some classes, and message properties | Up to date |
-| [JMS Message Priority Example](jms-activemq-priority/README.md) | Give important messages a higher priority, and what the broker and the consumer need for the order to work | Being updated |
+| [JMS Message Priority Example](jms-activemq-priority/README.md) | Give important messages a higher priority, and what the broker and the consumer need for the order to work | Up to date |
 
 ## Requirements
 
