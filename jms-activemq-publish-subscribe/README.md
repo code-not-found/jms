@@ -1,5 +1,7 @@
 # JMS Publish/Subscribe Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jms-activemq-publish-subscribe/)._
+
 This guide walks you through publish/subscribe messaging with the plain [Jakarta Messaging](https://jakarta.ee/specifications/messaging/) API (JMS) and [Apache ActiveMQ](https://activemq.apache.org/components/classic/): you publish a message to a topic, and every subscriber gets a copy. You will also see how a durable subscription keeps the messages for a subscriber that is away.
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a publisher that sends names to a topic, a subscriber that turns 
 
 ## What You Need
 
-* About 15 minutes
+* About 8 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 17 or later. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you, and the tests start their own embedded broker.

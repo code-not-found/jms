@@ -1,5 +1,7 @@
 # JMS ActiveMQ Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jms-activemq-helloworld/)._
+
 This guide walks you through sending a message to a queue and receiving it again with the plain [Jakarta Messaging](https://jakarta.ee/specifications/messaging/) API (JMS) and [Apache ActiveMQ](https://activemq.apache.org/components/classic/) as the message broker. You will use the simplified API of JMS 2.0 and, for comparison, the classic API that you still find in a lot of code.
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a producer that sends a first and last name to a queue, and a con
 
 ## What You Need
 
-* About 15 minutes
+* About 12 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 17 or later. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you, and the tests start their own embedded broker.

@@ -1,5 +1,7 @@
 # JMS Message Types Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jms-activemq-message-types/)._
+
 This guide walks you through sending a Java object, instead of a `String`, with the plain [Jakarta Messaging](https://jakarta.ee/specifications/messaging/) API (JMS) and [Apache ActiveMQ](https://activemq.apache.org/components/classic/). A reader asked how to send an `InstructionMessage` object ([issue #1](https://github.com/code-not-found/jms/issues/1)): you will send one in three ways, and learn which one to pick.
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a sender that sends an `Instruction` record as an `ObjectMessage`
 
 ## What You Need
 
-* About 15 minutes
+* About 12 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 21 or later: the receiver uses a `switch` with type patterns. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you, and the tests start their own embedded broker.

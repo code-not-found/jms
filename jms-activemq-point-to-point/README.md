@@ -1,5 +1,7 @@
 # JMS Point-to-Point Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jms-activemq-point-to-point/)._
+
 This guide walks you through point-to-point messaging with the plain [Jakarta Messaging](https://jakarta.ee/specifications/messaging/) API (JMS) and [Apache ActiveMQ](https://activemq.apache.org/components/classic/): you send messages to a queue, and see what makes a queue a queue.
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a producer that sends names to a queue and a consumer that turns 
 
 ## What You Need
 
-* About 15 minutes
+* About 9 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 17 or later. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you, and the tests start their own embedded broker.

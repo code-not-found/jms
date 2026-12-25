@@ -1,5 +1,7 @@
 # JMS Message Priority Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jms-activemq-priority/)._
+
 This guide walks you through sending messages with a priority with the plain [Jakarta Messaging](https://jakarta.ee/specifications/messaging/) API (JMS) and [Apache ActiveMQ](https://activemq.apache.org/components/classic/), so that urgent messages overtake the others on a queue. You will also see what the broker and the consumer need for that to work, because by default ActiveMQ ignores the priority.
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a producer that sends messages with and without a priority, and a
 
 ## What You Need
 
-* About 15 minutes
+* About 9 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 17 or later. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you, and the tests start their own embedded brokers.
